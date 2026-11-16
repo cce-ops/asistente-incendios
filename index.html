@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistente de Seguridad contra Incendios · RSCIEI / RIPCI / CTE DB-SI</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Asistente de Seguridad contra Incendios</h1>
+      <p class="tag">RSCIEI (RD 164/2025) · RIPCI (RD 513/2017) · CTE DB-SI</p>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs wrap" role="tablist">
+  <button class="tab active" data-tab="clasificador" role="tab">Clasificador industrial</button>
+  <button class="tab" data-tab="cte" role="tab">Clasificador CTE DB-SI</button>
+  <button class="tab" data-tab="tablas" role="tab">Tablas</button>
+  <button class="tab" data-tab="docs" role="tab">Documentación</button>
+  <button class="tab" data-tab="normas" role="tab">Normativa</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ CLASIFICADOR RSCIEI ============ -->
+<section id="clasificador" class="panel active">
+  <div class="grid2">
+    <form id="formRsciei" class="card" autocomplete="off">
+      <h2>Caracterización del sector o área de incendio</h2>
+      <p class="hint">Anexo I RSCIEI: configuración + nivel de riesgo intrínseco + superficie.</p>
+
+      <label class="fld">
+        <span>1. Situación del establecimiento</span>
+        <select id="ambito">
+          <option value="nuevo">Nuevo / proyecto nuevo (aplica RD 164/2025 íntegro)</option>
+          <option value="existente">Existente anterior al 10/05/2025</option>
+        </select>
+      </label>
+
+      <div id="avisoExistente" class="aviso hidden">
+        Los establecimientos existentes no se adaptan salvo reforma, cambio de actividad o ampliación
+        que aumente superficie o nivel de riesgo (DT 1.ª). Sí aplican: funcionamiento y mantenimiento,
+        inspecciones, actuación en caso de incendio y régimen sancionador.
+      </div>
+
+      <label class="fld">
+        <span>2. Configuración del edificio / espacio</span>
+        <select id="config">
+          <option value="">— Selecciona —</option>
+          <option value="AV">Tipo AV — ocupa parte de un edificio con otros establecimientos, separación vertical</option>
+          <option value="AH">Tipo AH — ocupa parte de un edificio con otros establecimientos, separación horizontal</option>
+          <option value="B">Tipo B — edificio completo, adyacente o a ≤ 3 m de otros edificios</option>
+          <option value="C">Tipo C — edificio completo, a &gt; 3 m de otros edificios</option>
+          <option value="D">Tipo D — espacio abierto (áreas de incendio)</option>
+        </select>
+      </label>
+
+      <div class="row">
+        <label class="fld">
+          <span>3. Planta del sector</span>
+          <select id="planta">
+            <option value="sobre">Sobre rasante</option>
+            <option value="bajo">Bajo rasante (sótano)</option>
+          </select>
+        </label>
+        <label class="fld">
+          <span>4. Superficie construida (m²)</span>
+          <input id="superficie" type="number" min="0" step="1" placeholder="Ej. 1200">
+        </label>
+      </div>
+
+      <label class="fld">
+        <span>5. Densidad de carga de fuego ponderada y corregida, Q<sub>s</sub> (MJ/m²)</span>
+        <input id="qs" type="number" min="0" step="1" placeholder="Ej. 1100" list="qsLista">
+        <datalist id="qsLista">
+          <option value="425"></option>
+          <option value="850"></option>
+          <option value="1275"></option>
+          <option value="1700"></option>
+          <option value="3400"></option>
+          <option value="6800"></option>
+          <option value="13600"></option>
+        </datalist>
+      </label>
+
+      <label class="fld">
+        <span>6. Actividad en el sector</span>
+        <select id="actividad">
+          <option value="fabricacion">Fabricación / procesos (producción, transformación, reparación)</option>
+          <option value="almacenamiento">Almacenamiento</option>
+          <option value="mixto">Mixto (fabricación + almacenamiento)</option>
+        </select>
+      </label>
+
+      <div id="bloqueMixto" class="row hidden">
+        <label class="fld">
+          <span>Superficie de fabricación (m²)</span>
+          <input id="sFab" type="number" min="0" step="1" placeholder="Ej. 700">
+        </label>
+        <label class="fld">
+          <span>Superficie de almacenamiento (m²)</span>
+          <input id="sAlm" type="number" min="0" step="1" placeholder="Ej. 500">
+        </label>
+      </div>
+
+      <div class="row">
+        <label class="fld">
+          <span>Fachada accesible (% del perímetro)</span>
+          <input id="fachadaPct" type="number" min="0" max="100" step="1" placeholder="Ej. 60">
+        </label>
+        <label class="fld">
+          <span>Longitud de fachada accesible (m)</span>
+          <input id="fachadaM" type="number" min="0" step="0.5" placeholder="Ej. 12">
+        </label>
+      </div>
+
+      <label class="fld">
+        <span>Altura de evacuación descendente (m)</span>
+        <input id="alturaEvac" type="number" min="0" step="0.5" placeholder="Ej. 6">
+      </label>
+
+      <div class="checks">
+        <label><input type="checkbox" id="rociadores"> Sector protegido con rociadores automáticos (u otro sistema fijo automático)</label>
+        <label><input type="checkbox" id="humos"> Sector con sistema de control de humos y de calor</label>
+        <label><input type="checkbox" id="recintoPropio"> Recinto propio separado físicamente de otros establecimientos</label>
+        <label><input type="checkbox" id="segundaPlanta"> Segunda planta bajo rasante o inferior</label>
+      </div>
+
+      <button type="button" class="btn primary" id="btnCalc">Calcular exigencias</button>
+      <button type="button" class="btn" id="btnReset">Limpiar</button>
+    </form>
+
+    <div class="card result" id="resRsciei">
+      <p class="hint">Rellena los datos y pulsa <strong>Calcular exigencias</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLASIFICADOR CTE DB-SI ============ -->
+<section id="cte" class="panel">
+  <div class="grid2">
+    <form id="formCte" class="card" autocomplete="off">
+      <h2>Caracterización según CTE DB-SI</h2>
+      <p class="hint">Edificios de uso general no industrial (vivienda, oficinas, hospitales, docentes, comercial…).</p>
+
+      <label class="fld">
+        <span>1. Uso principal</span>
+        <select id="cteUso"></select>
+      </label>
+
+      <div class="row">
+        <label class="fld">
+          <span>2. Superficie útil de la planta (m²)</span>
+          <input id="cteSuperficie" type="number" min="0" step="1" placeholder="Ej. 850">
+        </label>
+        <label class="fld">
+          <span>3. Altura de evacuación descendente (m)</span>
+          <input id="cteAltura" type="number" min="0" step="0.5" placeholder="Ej. 9">
+        </label>
+      </div>
+
+      <label class="fld">
+        <span>4. Ocupación (personas)</span>
+        <input id="cteOcupacion" type="number" min="0" step="1" placeholder="Se calcula si lo dejas vacío">
+        <small class="hint" id="cteOcupCalc">Densidad del uso: —</small>
+      </label>
+
+      <label class="fld">
+        <span>5. Longitud del recorrido de evacuación al punto más desfavorable (m)</span>
+        <input id="cteRecorrido" type="number" min="0" step="0.5" placeholder="Ej. 40">
+      </label>
+
+      <div class="checks">
+        <label><input type="checkbox" id="cteRociadores"> Sector protegido con instalación automática de extinción</label>
+        <label><input type="checkbox" id="cteHospital"> Planta de hospitalización / tratamiento intensivo</label>
+      </div>
+
+      <button type="button" class="btn primary" id="btnCalcCte">Calcular</button>
+      <button type="button" class="btn" id="btnResetCte">Limpiar</button>
+    </form>
+
+    <div class="card result" id="resCte">
+      <p class="hint">Rellena los datos y pulsa <strong>Calcular</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TABLAS ============ -->
+<section id="tablas" class="panel">
+  <div class="card">
+    <h2>Tablas de la normativa</h2>
+    <input id="filtroTabla" class="search" type="search" placeholder="Buscar tabla, artículo o concepto…">
+    <div id="listaTablas" class="tablas"></div>
+  </div>
+</section>
+
+<!-- ============ DOCUMENTACIÓN ============ -->
+<section id="docs" class="panel">
+  <div class="card">
+    <h2>Documentación mínima</h2>
+    <p class="hint">Marca lo que ya tienes. Se genera una lista para el proyecto o la tramitación.</p>
+    <div class="toolbar">
+      <button class="btn" id="btnImprimir">Imprimir</button>
+      <button class="btn" id="btnResetChecks">Desmarcar todo</button>
+    </div>
+    <div id="checklist" class="checklist"></div>
+  </div>
+</section>
+
+<!-- ============ NORMATIVA ============ -->
+<section id="normas" class="panel">
+  <div class="card">
+    <h2>Normativa de referencia</h2>
+    <ul class="enlaces" id="listaNormas"></ul>
+    <p class="aviso">
+      Herramienta de apoyo técnico y didáctico. No sustituye al proyecto firmado por técnico competente
+      ni a la interpretación de la Administración competente. Verifica siempre el texto consolidado vigente.
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap pie">
+  <p>Asistente de Seguridad contra Incendios · datos extraídos de BOE-A-2025-7190 (RD 164/2025), RD 513/2017 y CTE DB-SI.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
